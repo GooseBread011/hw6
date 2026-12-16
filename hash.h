@@ -33,7 +33,7 @@ struct MyStringHash {
           else {
             group = 0;
           }
-        // Hash conversion
+        // Hash conversion to base-36 to decimal
         unsigned long long val = 0;
         for (std::size_t i = group; i < str; i++){
           unsigned long long a = letterDigitToNumber(k[i]);
@@ -43,6 +43,7 @@ struct MyStringHash {
         str = group;
         index--;
       }
+      // Combine converted values into r values
       unsigned long long h = 0;
       for (int hash = 0; hash < 5; hash++){
         h += rValues[hash] * w[hash];
