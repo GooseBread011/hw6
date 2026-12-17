@@ -35,7 +35,7 @@ struct LinearProber : public Prober<KeyType> {
     {
         // Complete the condition below that indicates failure
         // to find the key or an empty slot
-        if( /* Fill me in */ ) {
+        if( this->numProbes_ >= this->m_ ) {
             return this->npos; 
         }
         HASH_INDEX_T loc = (this->start_ + this->numProbes_) % this->m_;
@@ -102,9 +102,12 @@ public:
     // To be completed
     HASH_INDEX_T next() 
     {
-
-
-
+      if (this->numProbes_ >= this->m_){
+        return this->npos;
+      }
+      HASH_INDEX_T next_index = (this->start_ + this->numProbes_) % this->m_;
+      this->numProbes_++;
+      return next_index;
     }
 };
 
@@ -270,6 +273,7 @@ private:
     HASH_INDEX_T mIndex_;  // index to CAPACITIES
 
     // ADD MORE DATA MEMBERS HERE, AS NECESSARY
+    size_t = size_;
 
 };
 
@@ -300,28 +304,30 @@ HashTable<K,V,Prober,Hash,KEqual>::HashTable(
 template<typename K, typename V, typename Prober, typename Hash, typename KEqual>
 HashTable<K,V,Prober,Hash,KEqual>::~HashTable()
 {
-
+  for(HashItem* dItem : table_){
+    delete dItem;
+  }
 }
 
 // To be completed
 template<typename K, typename V, typename Prober, typename Hash, typename KEqual>
 bool HashTable<K,V,Prober,Hash,KEqual>::empty() const
 {
-
+  return size_ == 0;
 }
 
 // To be completed
 template<typename K, typename V, typename Prober, typename Hash, typename KEqual>
 size_t HashTable<K,V,Prober,Hash,KEqual>::size() const
 {
-
+  return size_;
 }
 
 // To be completed
 template<typename K, typename V, typename Prober, typename Hash, typename KEqual>
 void HashTable<K,V,Prober,Hash,KEqual>::insert(const ItemType& p)
 {
-
+  
 
 }
 
@@ -329,8 +335,11 @@ void HashTable<K,V,Prober,Hash,KEqual>::insert(const ItemType& p)
 template<typename K, typename V, typename Prober, typename Hash, typename KEqual>
 void HashTable<K,V,Prober,Hash,KEqual>::remove(const KeyType& key)
 {
-
-
+  HashItem* rItem = internalFind(key);
+  if (rItem != nullptr){
+    rItem->deleted = true;
+    size_--;
+  }
 }
 
 
@@ -404,8 +413,25 @@ typename HashTable<K,V,Prober,Hash,KEqual>::HashItem* HashTable<K,V,Prober,Hash,
 template<typename K, typename V, typename Prober, typename Hash, typename KEqual>
 void HashTable<K,V,Prober,Hash,KEqual>::resize()
 {
-
-    
+  // Check available capacities
+  HASH_INDEX_T capacity = sizeof(CAPACITIES) / sizeof(CAPACITIES[0]);
+  if((mIndex_ + 1) >= capacity){
+    throw std::logic_error("No more capacities exist");
+  }
+  // Begin rehashing
+  std::vector<ItemType> Items_;
+  for (HASH_INDEX_T i = 0; i < table.size(); i++){
+    HashItem* newEntry = table_[i];
+    if (newEntry != nullptr && newEntry->deleted){
+      Items_.pushback(newEntry->item);
+    }
+    delete newEntry;
+  }
+  // Begin new table capacity
+  mIndex_++;
+  table_.clear();
+  table_.resize(CAPACITIES[mIndex_], nullptr);
+  size_ = 0;
 }
 
 // Almost complete
