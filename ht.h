@@ -105,7 +105,7 @@ public:
       if (this->numProbes_ >= this->m_){
         return this->npos;
       }
-      HASH_INDEX_T next_index = (this->start_ + this->numProbes_ * this_dhstep_) % this->m_;
+      HASH_INDEX_T next_index = (this->start_ + this->numProbes_ * this->dhstep_) % this->m_;
       this->numProbes_++;
       return next_index;
     }
@@ -334,12 +334,16 @@ template<typename K, typename V, typename Prober, typename Hash, typename KEqual
 void HashTable<K,V,Prober,Hash,KEqual>::insert(const ItemType& p)
 {
   HASH_INDEX_T iItem = probe(p.first);
-  if (iItem == npos){
-    throw std::logic_error("No free location found");
-  }
-  if (table_[iItem] != nullptr && !(table_[iItem]->deleted)){
+  if (iItem != npos && table_[iItem] != nullptr && !table_[iItem]->deleted){
     table_[iItem]->item.second = p.second;
     return;
+  }
+  if ((size_ + 1.0) / CAPACITIES[mIndex_] > resizeAlpha_){
+    resize();
+    iItem = probe(p.first);
+  }
+  if (iItem == npos){
+    throw std::logic_error("Free location not found");
   }
   if(table_[iItem] == nullptr){
     table_[iItem] = new HashItem(p);
@@ -455,6 +459,9 @@ void HashTable<K,V,Prober,Hash,KEqual>::resize()
   // Hash Back in
   for(HASH_INDEX_T j = 0; j < Items_.size(); j++){
     HASH_INDEX_T id = probe(Items_[j].first);
+    if (id == npos){
+      throw std::logic_error("No free location found");
+    }
     table_[id] = new HashItem(Items_[j]);
     size_++;
   }
