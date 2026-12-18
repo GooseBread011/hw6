@@ -274,6 +274,7 @@ private:
 
     // ADD MORE DATA MEMBERS HERE, AS NECESSARY
     size_t size_;
+    size_t sizeIn;
     double resizeAlpha_;
 
 };
@@ -303,6 +304,7 @@ HashTable<K,V,Prober,Hash,KEqual>::HashTable(
     mIndex_ = 0;
     size_ = 0;
     resizeAlpha_ = resizeAlpha;
+    sizeIn = 0;
 }
 
 // To be completed
@@ -338,7 +340,7 @@ void HashTable<K,V,Prober,Hash,KEqual>::insert(const ItemType& p)
     table_[iItem]->item.second = p.second;
     return;
   }
-  if (static_cast<double>(size_) / CAPACITIES[mIndex_] >= resizeAlpha_){
+  if (static_cast<double>(sizeIn) / CAPACITIES[mIndex_] >= resizeAlpha_){
     resize();
     iItem = probe(p.first);
   }
@@ -347,6 +349,7 @@ void HashTable<K,V,Prober,Hash,KEqual>::insert(const ItemType& p)
   }
   table_[iItem] = new HashItem(p);
   size_++;
+  sizeIn++;
 }
 
 // To be completed
@@ -452,6 +455,7 @@ void HashTable<K,V,Prober,Hash,KEqual>::resize()
   table_.clear();
   table_.resize(CAPACITIES[mIndex_], nullptr);
   size_ = 0;
+  sizeIn = 0;
   // Hash Back in
   for(HASH_INDEX_T j = 0; j < Items_.size(); j++){
     HASH_INDEX_T id = probe(Items_[j].first);
@@ -460,6 +464,7 @@ void HashTable<K,V,Prober,Hash,KEqual>::resize()
     }
     table_[id] = new HashItem(Items_[j]);
     size_++;
+    sizeIn++;
   }
 }
 
