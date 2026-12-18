@@ -95,5 +95,23 @@ bool boggleHelper(const std::set<std::string>& dict, const std::set<std::string>
 								   std::string word, std::set<std::string>& result, unsigned int r, unsigned int c, int dr, int dc)
 {
 //add your solution here!
+// Keep bounds inside board
+  if (r >= board.size() || c >= board[r].size()){
+    return false;
+  }
+  // Add letters to board and check if it appears or could be extended longer
+  word += board[r][c];
+  bool foundWord = dict.count(word) > 0;
+  bool extend = prefix.count(word) > 0;
 
+  // Recursive Call if extension is needed
+  bool extend_ = false;
+  if (extend == true){
+    extend_ = boggleHelper(dict, prefix, board, word, result, r + dr, c + dc, dr, dc);
+  }
+  if (foundWord && extend_ == false){
+    result.insert(word);
+  }
+  // Return word or the extended one
+  return foundWord || extend_;
 }
