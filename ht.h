@@ -338,20 +338,14 @@ void HashTable<K,V,Prober,Hash,KEqual>::insert(const ItemType& p)
     table_[iItem]->item.second = p.second;
     return;
   }
-  if ((size_ + 1.0) / CAPACITIES[mIndex_] > resizeAlpha_){
+  if (static_cast<double>(size_) / CAPACITIES[mIndex_] >= resizeAlpha_){
     resize();
     iItem = probe(p.first);
   }
   if (iItem == npos){
     throw std::logic_error("Free location not found");
   }
-  if(table_[iItem] == nullptr){
-    table_[iItem] = new HashItem(p);
-  }
-  else {
-    table_[iItem]->item = p;
-    table_[iItem]->deleted = false;
-  }
+  table_[iItem] = new HashItem(p);
   size_++;
 }
 
@@ -450,6 +444,8 @@ void HashTable<K,V,Prober,Hash,KEqual>::resize()
       Items_.push_back(newEntry->item);
     }
     delete newEntry;
+    table_[i] = nullptr;
+
   }
   // Begin new table capacity
   mIndex_++;
